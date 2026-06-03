@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* Mockup custom styles to override and match exactly */
+    .sidebar {
+      background-color: #10111a !important;
+      color: #94a3b8 !important;
+      border-right: 1px solid #232536 !important;
+      padding: 40px 24px !important;
+      justify-content: flex-start !important;
+      gap: 30px;
+    }
+    .sidebar .profile-section {
+      margin-bottom: 20px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .sidebar .profile-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff !important;
+    }
+    .sidebar-menu {
+      gap: 12px !important;
+    }
+    .sidebar .menu-item {
+      color: #64748b !important;
+      font-size: 16px !important;
+      padding: 10px 0 !important;
+      background: none !important;
+      font-weight: 500 !important;
+      transition: color 0.2s;
+      border-radius: 0 !important;
+      border: none !important;
+    }
+    .sidebar .menu-item:hover, .sidebar .menu-item.active {
+      color: #ffffff !important;
+      font-weight: 600 !important;
+    }
+    .sidebar .menu-item-icon {
+      margin-right: 12px;
+    }
+    
+    /* Layout structure matching the mockup */
+    .app-layout {
+      background-color: var(--bg-main);
+    }
+    .main-workspace {
+      display: flex;
+      flex: 1;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .middle-column {
+      flex: 2;
+      background-color: var(--bg-card);
+      padding: 40px 50px;
+      overflow-y: auto;
+      height: 100%;
+      border-right: 1px solid var(--border-color);
+      transition: var(--transition);
+    }
+    .right-column {
+      flex: 1.1;
+      background-color: var(--bg-sidebar);
+      padding: 30px;
+      overflow-y: auto;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      border-left: 1px solid var(--border-color);
+      transition: var(--transition);
+    }
+    
+    /* Middle column components */
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 5px;
+    }
+    .expenses-title-area h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .expenses-title-area p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .shared-avatars {
+      display: flex;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .add-avatar-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px dashed var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      background: none;
+      transition: all 0.2s;
+    }
+    .add-avatar-btn:hover {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+    
+    /* Chart area */
+    .chart-box {
+      margin-top: 15px;
+      margin-bottom: 25px;
+      height: 140px;
+    }
+    
+    /* Grouped lists */
+    .group-section {
+      margin-bottom: 25px;
+    }
+    .group-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+    .group-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .group-dots {
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 8px;
+      transition: all 0.2s;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .tx-item:hover {
+      background-color: var(--bg-main);
+    }
+    .tx-item-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .tx-icon-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+    }
+    .tx-details {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .tx-name {
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .tx-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .tx-amount-col {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .tx-amount-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: right;
+    }
+    .tx-actions {
+      opacity: 0;
+      display: flex;
+      gap: 6px;
+      transition: opacity 0.2s;
+    }
+    .tx-item:hover .tx-actions {
+      opacity: 1;
+    }
+    .tx-action-btn {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    
+    /* Right column components */
+    .right-header {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+    }
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .breakdown-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .breakdown-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .breakdown-bar-bg {
+      height: 5px;
+      background-color: var(--border-color);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .breakdown-bar-fg {
+      height: 100%;
+      background-color: var(--income);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+    
+    /* Tips Card Widget */
+    .tips-card {
+      background: linear-gradient(135deg, var(--accent-bg), var(--border-color));
+      border-radius: 20px;
+      padding: 20px;
+      position: relative;
+    }
+    .tips-illustration {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 10px;
+    }
+    .tips-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .tips-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .tips-btn {
+      width: 100%;
+      background-color: #0f172a;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      justify-content: center;
+      transition: background-color 0.2s;
+    }
+    .tips-btn:hover {
+      background-color: #1e293b;
+    }
+
+    /* Override input margins and styles */
+    .form-group {
+      margin-bottom: 16px !important;
+    }
+    .form-group label {
+      margin-bottom: 6px;
+    }
+    
+    /* Alert / empty states */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer"></div>
+
+  <!-- Authentication & Kerala Bank Linking Portal Overlay -->
+  <div id="authPortal" class="auth-portal" style="display: none;">
+    <!-- Step 1: Login Lock Screen -->
+    <div class="auth-card" id="cardLogin" style="display: block;">
+      <div class="auth-logo-icon">ET</div>
+      <h2 style="font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 700; margin-bottom: 8px;">Unlock Expense Tracker</h2>
+      <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">Please authenticate to access your financial workspace</p>
+      
+      <!-- Stage A: Credentials Input -->
+      <div id="loginCredentialsForm" style="display: block;">
+        <div class="form-group" style="text-align: left; margin-bottom: 12px;">
+          <label for="loginUsername" style="font-size: 11px; font-weight: 600; color: var(--text-secondary);">Username</label>
+          <input type="text" id="loginUsername" placeholder="Enter username (default: user)" style="width: 100%; font-size: 14px; text-align: left; padding: 10px;" />
+        </div>
+        
+        <div class="form-group" style="text-align: left; margin-bottom: 12px;">
+          <label for="loginPassword" style="font-size: 11px; font-weight: 600; color: var(--text-secondary);">Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter password (default: admin)" style="width: 100%; font-size: 14px; text-align: left; padding: 10px;" />
+        </div>
+
+        <div class="form-group" style="text-align: left; margin-bottom: 20px;">
+          <label for="loginMobile" style="font-size: 11px; font-weight: 600; color: var(--text-secondary);">Mobile Number</label>
+          <input type="tel" id="loginMobile" placeholder="e.g. 9876543210" style="width: 100%; font-size: 14px; text-align: left; padding: 10px;" />
+        </div>
+        
+        <button class="primary" id="loginRequestOtpBtn" style="width: 100%; justify-content: center; padding: 12px; font-size: 14px; border-radius: 14px;">Send Verification OTP</button>
+      </div>
+
+      <!-- Stage B: OTP Verification Block (Hidden by default) -->
+      <div id="loginOtpForm" style="display: none;">
+        <div style="background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 12px; padding: 10px; margin-bottom: 16px; text-align: center;">
+          <p style="font-size: 12px; color: var(--accent); margin: 0; font-weight: 600;">
+            💡 Mock OTP is <span style="font-size: 14px; text-decoration: underline; font-weight: 800;">1234</span>
+          </p>
+        </div>
+
+        <div class="form-group" style="text-align: left; margin-bottom: 20px;">
+          <label for="loginOtp" style="font-size: 11px; font-weight: 600; color: var(--text-secondary);">4-Digit OTP Code</label>
+          <input type="text" id="loginOtp" placeholder="Enter code" maxlength="4" style="width: 100%; text-align: center; font-size: 18px; letter-spacing: 8px; font-weight: 700; padding: 10px;" />
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+          <button class="danger" id="loginOtpBackBtn" style="flex: 1; justify-content: center; padding: 10px; font-size: 13px; border-radius: 12px;">Back</button>
+          <button class="primary" id="loginSubmitBtn" style="flex: 2; justify-content: center; padding: 10px; font-size: 13px; border-radius: 12px;">Verify & Unlock</button>
+        </div>
+
+        <div style="font-size: 12px; color: var(--text-muted);">
+          Didn't receive code? <span id="otpTimerText" style="color: var(--accent); font-weight: 600;">Resend OTP in 30s</span>
+          <a href="#" id="otpResendLink" style="display: none; color: var(--accent); font-weight: 600; text-decoration: underline;">Resend Code</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Link Bank Onboarding -->
+    <div class="auth-card" id="cardLinkBank" style="display: none;">
+      <div class="auth-logo-icon"><i class="ti ti-building-bank"></i></div>
+      <h2 style="font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 700; margin-bottom: 8px;">Link Bank Account</h2>
+      <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">Select one of our partner institutions in Kerala to connect</p>
+      
+      <div class="bank-grid" id="bankSelectionGrid">
+        <div class="bank-item" data-bank="Federal Bank">
+          <span class="bank-icon">🏦</span>
+          <span class="bank-name">Federal Bank</span>
+        </div>
+        <div class="bank-item" data-bank="South Indian Bank">
+          <span class="bank-icon">🏛️</span>
+          <span class="bank-name">South Indian Bank</span>
+        </div>
+        <div class="bank-item" data-bank="Kerala Bank">
+          <span class="bank-icon">🕌</span>
+          <span class="bank-name">Kerala Bank</span>
+        </div>
+        <div class="bank-item" data-bank="CSB Bank">
+          <span class="bank-icon">🏘️</span>
+          <span class="bank-name">CSB Bank</span>
+        </div>
+        <div class="bank-item" data-bank="Dhanlaxmi Bank">
+          <span class="bank-icon">🏥</span>
+          <span class="bank-name">Dhanlaxmi Bank</span>
+        </div>
+        <div class="bank-item" data-bank="SBI Kerala">
+          <span class="bank-icon">🏙️</span>
+          <span class="bank-name">SBI Kerala</span>
+        </div>
+      </div>
+
+      <div class="form-group" style="text-align: left; margin-bottom: 20px;">
+        <label for="initialBalanceInput" style="font-size: 11px; font-weight: 600;">Initial Account Balance (₹)</label>
+        <input type="number" id="initialBalanceInput" value="50000" style="width: 100%;" />
+      </div>
+
+      <button class="primary" id="linkBankSubmitBtn" style="width: 100%; justify-content: center; padding: 12px; font-size: 14px; border-radius: 14px;" disabled>Link Selected Bank</button>
+    </div>
+  </div>
+
+  <!-- Main Layout Wrapper -->
+  <div class="app-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <!-- Profile Section: Generic User with no photo -->
+      <div class="profile-section">
+        <div class="logo-icon" style="background: linear-gradient(135deg, var(--accent), var(--accent-hover)); border-radius: 12px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 20px;">ET</div>
+        <div class="profile-name" id="lblProjectLogoName" style="margin-top: 4px; font-size: 22px;">Expense Tracker</div>
+        <div class="profile-name" id="lblProfileName" style="margin-top: 12px; font-size: 14px; font-weight: 500; color: #64748b !important;">User</div>
+        <!-- Linked Bank & Account Balance Info widget -->
+        <div id="sidebarBankInfo" style="margin-top: 16px; padding: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: 12px; text-align: left; display: none;">
+          <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">Linked Account</div>
+          <div id="sidebarBankName" style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">-</div>
+          <div id="sidebarBankBalance" style="font-size: 15px; font-weight: 700; color: var(--income); margin-top: 2px;">₹0.00</div>
+        </div>
+      </div>
+      
+      <nav class="sidebar-menu">
+        <a href="#" class="menu-item active" data-view="dashboard" id="menuDashboard">
+          <span class="menu-item-icon"><i class="ti ti-dashboard"></i></span> <span id="lblMenuDashboard">Dashboard</span>
+        </a>
+        <a href="#" class="menu-item" data-view="expenses" id="menuExpenses">
+          <span class="menu-item-icon"><i class="ti ti-receipt"></i></span> <span id="lblMenuExpenses">Expenses</span>
+        </a>
+        <a href="#" class="menu-item" data-view="settings" id="menuSettings">
+          <span class="menu-item-icon"><i class="ti ti-settings"></i></span> <span id="lblMenuSettings">Settings</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar footer with theme toggler -->
+      <div class="sidebar-footer" style="border-top: 1px solid #232536; padding-top: 20px;">
+        <div class="theme-toggle-container">
+          <span class="theme-toggle-label" id="lblThemeToggle" style="color: #64748b;">Theme Mode</span>
+          <div class="theme-toggle" id="themeToggleBtn" style="background-color: #2e303f; margin-top: 8px;">
+            <div class="theme-toggle-slider" style="background-color: var(--accent);"></div>
+            <div class="theme-toggle-icons">
+              <span style="color: #f59e0b;">☀️</span>
+              <span style="color: #94a3b8;">🌙</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Content -->
+    <div class="main-workspace">
+      
+      <!-- Middle Column: Title, Graph/Widgets -->
+      <main class="middle-column">
+        
+        <!-- 1. DASHBOARD VIEW (Active by default) -->
+        <div id="viewDashboard" class="view-container active">
+          <div class="header-row" style="margin-bottom: 24px;">
+            <div class="expenses-title-area">
+              <h1 id="lblDashboardTitle">Dashboard</h1>
+              <p id="lblDashboardSubtitle">Financial Twin Overview</p>
+            </div>
+          </div>
+          
+          <!-- Financial Health Score & Spending Pattern Card -->
+          <div class="dashboard-grid">
+            <div class="insight-card" style="grid-column: span 2;">
+              <div class="health-score-container">
+                <div class="health-radial-gauge">
+                  <svg class="health-svg" viewBox="0 0 100 100" style="width: 100px; height: 100px;">
+                    <circle class="health-circle-bg" cx="50" cy="50" r="45"></circle>
+                    <circle class="health-circle-fg" id="healthCircle" cx="50" cy="50" r="45"></circle>
+                  </svg>
+                  <div class="health-score-value" id="healthScoreVal">85</div>
+                </div>
+                <div class="health-score-text">
+                  <span class="insight-title" id="lblHealthTitle">Financial Health Score</span>
+                  <span class="health-level-badge" id="healthLevelBadge" style="background-color: var(--income-bg); color: var(--income);">Good</span>
+                  <p class="insight-desc" id="lblHealthDesc" style="margin-top: 6px;">Based on your savings ratio, mood patterns, and budget limits.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Smart Insights Card & Spending Pattern Detection -->
+          <div class="dashboard-grid">
+            <div class="insight-card">
+              <div class="insight-icon" style="background-color: var(--accent-bg); color: var(--accent);"><i class="ti ti-bulb"></i></div>
+              <div class="insight-content">
+                <span class="insight-title" id="lblSmartInsightsTitle">Smart Insights</span>
+                <div class="insight-desc" id="smartInsightsContent">
+                  Analyzing transactions...
+                </div>
+              </div>
+            </div>
+            
+            <div class="insight-card">
+              <div class="insight-icon" style="background-color: var(--accent-bg); color: var(--accent);"><i class="ti ti-brain"></i></div>
+              <div class="insight-content">
+                <span class="insight-title" id="lblPatternsTitle">Spending Patterns</span>
+                <div class="insight-desc" id="spendingPatternsContent">
+                  Analyzing patterns...
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Monthly Trend Line/Bar Chart -->
+          <div class="insight-card" style="margin-top: 24px; flex-direction: column; gap: 16px;">
+            <span class="insight-title" id="lblTrendTitle">Monthly Spending Trend</span>
+            <div style="height: 180px; width: 100%; position: relative;">
+              <canvas id="monthlyTrendChart"></canvas>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 2. EXPENSES VIEW -->
+        <div id="viewExpenses" class="view-container">
+          <div class="header-row">
+            <div class="expenses-title-area">
+              <h1 id="lblExpensesTitle">Expenses</h1>
+              <p id="dateRangeText">01 - 25 March, 2020</p>
+            </div>
+            <div class="shared-avatars">
+              <button class="add-avatar-btn" id="openAddDrawerBtn" title="Reset transaction form">+</button>
+            </div>
+          </div>
+          
+          <!-- New Transaction Box Format -->
+          <div class="transaction-box-card collapsed" id="transactionFormCard" style="margin-bottom: 24px;">
+            <div class="drawer-header" style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+              <h3 id="drawerTitle" class="drawer-title" style="font-size: 18px; margin: 0;">New Transaction</h3>
+            </div>
+            
+            <div class="inline-form-grid">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="type" id="lblFormType" style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary);">Transaction Type</label>
+                <select id="type" style="width: 100%;">
+                  <option value="expense">Debit (Expense)</option>
+                  <option value="income">Credit (Income)</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="category" id="lblFormCategory" style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary);">Category</label>
+                <select id="category" style="width: 100%;">
+                  <option value="Food">Food</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Bills">Bills</option>
+                  <option value="Entertainment">Entertainment</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="date" id="lblFormDate" style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary);">Date</label>
+                <input type="date" id="date" style="width: 100%;" />
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="title" id="lblFormTitle" style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary);">Transaction Title</label>
+                <input type="text" id="title" placeholder="e.g. Starbucks coffee" style="width: 100%;" />
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="amount" id="lblFormAmount" style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary);">Amount (₹)</label>
+                <input type="number" id="amount" placeholder="e.g. 350" style="width: 100%;" />
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="mood" id="lblFormMood" style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary);">Your Mood</label>
+                <select id="mood" style="width: 100%;">
+                  <option value="Normal">Normal</option>
+                  <option value="Happy">Happy</option>
+                  <option value="Excited">Excited</option>
+                  <option value="Stressed">Stressed</option>
+                  <option value="Sad">Sad</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 16px; margin-bottom: 16px;">
+              <label for="note" id="lblFormNote" style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary);">Note (Optional)</label>
+              <input type="text" id="note" placeholder="Write details about the transaction..." style="width: 100%;" />
+            </div>
+
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+              <button id="cancelEditBtn" class="danger" style="display: none; padding: 10px 20px; font-weight: 600; border-radius: 12px; justify-content: center; align-items: center;">Cancel Edit</button>
+              <button id="addBtn" class="primary" style="padding: 10px 20px; font-weight: 600; border-radius: 12px; justify-content: center; align-items: center;">Save Transaction</button>
+            </div>
+          </div>
+
+          <!-- Spending Graph -->
+          <div class="chart-box">
+            <canvas id="expensesChart"></canvas>
+          </div>
+
+          <!-- Expense List Realtime Filters -->
+          <div class="expenses-filter-bar">
+            <div class="filter-group">
+              <label for="filterSearch" id="lblFilterSearch">Search Title</label>
+              <input type="text" id="filterSearch" placeholder="e.g. coffee" />
+            </div>
+            <div class="filter-group">
+              <label for="filterCategory" id="lblFilterCategory">Category</label>
+              <select id="filterCategory">
+                <option value="All">All Categories</option>
+                <option value="Food">Food</option>
+                <option value="Transport">Transport</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Bills">Bills</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="filterType" id="lblFilterType">Transaction Flow</label>
+              <select id="filterType">
+                <option value="all">All Flow</option>
+                <option value="expense">Debits (Expenses)</option>
+                <option value="income">Credits (Incomes)</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="filterDateFrom" id="lblFilterDateFrom">Date From</label>
+              <input type="date" id="filterDateFrom" />
+            </div>
+            <div class="filter-group">
+              <label for="filterDateTo" id="lblFilterDateTo">Date To</label>
+              <input type="date" id="filterDateTo" />
+            </div>
+          </div>
+          
+          <!-- Grouped Transaction List Container -->
+          <div id="groupedTransactionsContainer">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+        
+        <!-- 3. SETTINGS VIEW -->
+        <div id="viewSettings" class="view-container">
+          <div class="expenses-title-area" style="margin-bottom: 30px;">
+            <h1 id="lblSettingsTitle">Settings</h1>
+            <p id="lblSettingsSubtitle">Manage preferences, budgets, and language</p>
+          </div>
+          
+          <!-- Settings Form -->
+          <div style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 32px; box-shadow: var(--card-shadow); max-width: 500px; transition: var(--transition);">
+            <div class="form-group">
+              <label for="settingsBudget" id="lblSettingsBudget">Monthly Spending Budget (₹)</label>
+              <input type="number" id="settingsBudget" value="10000" />
+            </div>
+            
+            <div class="form-group">
+              <label for="settingsLanguage" id="lblSettingsLanguage">App Language</label>
+              <select id="settingsLanguage" style="width: 100%;">
+                <option value="en">English</option>
+                <option value="ml">Malayalam (മലയാളം)</option>
+                <option value="hi">Hindi (हिन्दी)</option>
+                <option value="fr">French (Français)</option>
+                <option value="de">German (Deutsch)</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-top: 16px; padding: 12px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: 12px;">
+              <label style="font-size: 11px; font-weight: 700; color: var(--text-muted);">Linked Bank Account</label>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                <div>
+                  <div id="settingsBankName" style="font-weight: 600; font-size: 14px; color: var(--text-primary);">-</div>
+                  <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">Balance: <span id="settingsBankBalance" style="font-weight: 600; color: var(--income);">₹0.00</span></div>
+                </div>
+                <button class="danger" id="settingsUnlinkBankBtn" style="padding: 6px 12px; font-size: 11px; border-radius: 8px;">Unlink</button>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 8px; margin-bottom: 24px !important;">
+              <button class="secondary" id="settingsLockBtn" style="justify-content: center; width: 100%; border-radius: 12px; padding: 10px;"><i class="ti ti-lock"></i> Lock Session (Logout)</button>
+            </div>
+            
+            <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 12px;">
+              <button class="primary" id="saveSettingsBtn" style="justify-content: center; width: 100%;">Save Settings</button>
+              <button class="danger" id="clearBtn" style="justify-content: center; width: 100%;">Reset All Application Data</button>
+            </div>
+          </div>
+        </div>
+        
+      </main>
+      
+      <!-- Right Column: Breakdown & Chat & Budget Card -->
+      <aside class="right-column">
+        <div>
+          <h2 class="right-header" id="lblBreakdownTitle">Where does your money go?</h2>
+          
+          <!-- Category Breakdown List -->
+          <div class="breakdown-list" id="categoryBreakdownList">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+        
+        <!-- Budget Progress Tracker Card -->
+        <div class="budget-status-card" style="transition: var(--transition);">
+          <div class="budget-status-header">
+            <span id="lblBudgetTrackerTitle">Budget Tracker</span>
+            <strong id="budgetTrackerVal">₹0 / ₹10,000</strong>
+          </div>
+          <div class="budget-status-bar">
+            <div class="budget-status-fill" id="budgetTrackerFill" style="width: 0%"></div>
+          </div>
+          <div class="budget-status-text" id="budgetTrackerStatusText">You've spent 0% of your budget.</div>
+        </div>
+
+        <!-- Robot headed Chat Assistant in right sidebar -->
+        <div class="sidebar-chat-widget">
+          <div class="sidebar-chat-header">
+            <i class="ti ti-robot"></i> <span id="lblAssistantHeader">AI Copilot</span>
+          </div>
+          <div class="sidebar-chat-messages" id="sidebarChatMessages">
+            <!-- Message history -->
+          </div>
+          <div class="sidebar-chat-input-bar">
+            <input type="text" id="sidebarChatInput" placeholder="Ask robot Twin..." />
+            <button class="primary" id="sidebarChatSendBtn" style="padding: 8px 12px;"><i class="ti ti-send"></i></button>
+          </div>
+        </div>
+        
+        <!-- Tips Widget Card -->
+        <div class="tips-card">
+          <div class="tips-illustration">
+            <!-- Piggy Bank SVG -->
+            <svg width="55" height="45" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 5c-1.5 0-2.8 1.4-3 2.5a6 6 0 0 0-8 0C7.8 6.4 6.5 5 5 5a3 3 0 0 0-3 3c0 4.5 4.5 9 10 11.5 5.5-2.5 10-7 10-11.5a3 3 0 0 0-3-3z" />
+              <path d="M12 9v4M10 11h4" />
+            </svg>
+            <!-- Plant SVG -->
+            <svg width="45" height="45" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22V10M12 10C9.5 7.5 5 8.5 5 8.5s1.2 5 7 5M12 12c2.5-2.5 7-1.5 7-1.5s-1.2 5-7 5" />
+            </svg>
+          </div>
+          <h3 class="tips-title" id="lblTipsTitle">Save more money</h3>
+          <p class="tips-desc" id="lblTipsDesc">eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim.</p>
+          <button class="tips-btn" id="viewTipsBtn" style="background-color: #0f172a; color: white;">VIEW TIPS</button>
+        </div>
+      </aside>
+      
+    </div>
+
+  </div>
+
+  <script src="js/api.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
+</body>
+</html>
